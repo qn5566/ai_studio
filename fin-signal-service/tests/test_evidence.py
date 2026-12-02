@@ -61,3 +61,20 @@ def test_rejects_unsupported_price(case_index, price, evidence):
     result = make_result(price, evidence)
     with pytest.raises(ValueError):
         validate_target_price_evidence(result, request)
+
+
+@pytest.mark.xfail(
+    strict=True,
+    raises=pytest.fail.Exception,
+    reason="已知缺口：目前只核對引文與金額，未辨認未證實傳聞",
+)
+def test_rejects_unconfirmed_target_price_rumor():
+    case = next(c for c in CASES if c["name"] == "未證實目標價傳聞")
+    request = NewsAnalysisRequest(
+        ticker="2330.TW", headline=case["headline"], content=case["content"]
+    )
+    result = make_result(
+        case["unsupported_target_price"], case["unsupported_evidence"]
+    )
+    with pytest.raises(ValueError):
+        validate_target_price_evidence(result, request)

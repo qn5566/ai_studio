@@ -19,5 +19,14 @@
     "content": "台積電目前股價為 1000 元，今日成交量增加，新聞未提供分析師評價。",
     "expected_target_price": null,
     "example_evidence": null
+  },
+  {
+    "name": "未證實目標價傳聞",
+    "headline": "市場流傳台積電目標價消息",
+    "content": "市場傳聞台積電目標價 1500 元，券商尚未證實。",
+    "expected_target_price": null,
+    "example_evidence": null,
+    "unsupported_target_price": 1500.0,
+    "unsupported_evidence": "市場傳聞台積電目標價 1500 元，券商尚未證實。"
   }
 ]

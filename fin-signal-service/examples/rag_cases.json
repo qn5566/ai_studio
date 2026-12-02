@@ -1,0 +1,13 @@
+{
+  "documents": [
+    {"chunk": {"chunk_id": "A", "ticker": "DEMO", "fiscal_period": "2025Q3", "page_number": 1, "content": "甲公司 2025 年第三季毛利率為 55%。", "token_count": 23}, "embedding": [1, 0, 0]},
+    {"chunk": {"chunk_id": "B", "ticker": "DEMO", "fiscal_period": "2025Q3", "page_number": 2, "content": "甲公司 2025 年第三季營收為 800 億元。", "token_count": 25}, "embedding": [0, 1, 0]},
+    {"chunk": {"chunk_id": "C", "ticker": "DEMO", "fiscal_period": "2024Q3", "page_number": 3, "content": "甲公司 2024 年第三季毛利率為 53%。", "token_count": 23}, "embedding": [0, 0, 1]}
+  ],
+  "cases": [
+    {"case_id": "margin", "query": "甲公司 2025 年第三季毛利率是多少？", "query_embedding": [0.75, 0.6614378278, 0], "relevant_chunk_ids": ["A"]},
+    {"case_id": "revenue", "query": "甲公司 2025 年第三季營收是多少？", "query_embedding": [0, 1, 0], "relevant_chunk_ids": ["B"]},
+    {"case_id": "missing_eps", "query": "甲公司 2025 年第三季每股盈餘是多少？", "query_embedding": [0, 1, 0], "relevant_chunk_ids": []},
+    {"case_id": "wrong_year", "query": "甲公司 2026 年第三季毛利率是多少？", "query_embedding": [1, 0, 0], "relevant_chunk_ids": []}
+  ]
+}
