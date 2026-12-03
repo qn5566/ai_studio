@@ -39,7 +39,7 @@ jobs:
           cp fin-signal-service/LEARNING_PROGRESS.html _site/index.html
           cp fin-signal-service/LEARNING_PROGRESS.md _site/LEARNING_PROGRESS.md
           mkdir -p _site/book
-          cp fin-signal-service/book/chapter-01.html _site/book/chapter-01.html
+          cp -R fin-signal-service/book/. _site/book/
 
       - name: Upload website
         uses: actions/upload-pages-artifact@v3

@@ -1,0 +1,176 @@
+{
+  "note": "虛構資料與人工向量；相同四題、top_k=1、threshold=0.6，僅切換期間篩選。",
+  "before": {
+    "filter_period": false,
+    "top_k": 1,
+    "threshold": 0.6,
+    "answerable_count": 2,
+    "unanswerable_count": 2,
+    "mean_recall_at_k": 1.0,
+    "mean_precision_at_k": 1.0,
+    "correct_refusal_rate": 0.0,
+    "false_refusal_rate": 0.0,
+    "cases": [
+      {
+        "case_id": "margin",
+        "query": "甲公司 2025 年第三季毛利率是多少？",
+        "fiscal_period_filter": null,
+        "relevant_chunk_ids": [
+          "A"
+        ],
+        "retrieved": [
+          {
+            "chunk_id": "A",
+            "score": 0.75
+          }
+        ],
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "refused": false,
+        "answer": "根據財報內容：甲公司 2025 年第三季毛利率為 55%。",
+        "correct_refusal": null,
+        "false_refusal": false
+      },
+      {
+        "case_id": "revenue",
+        "query": "甲公司 2025 年第三季營收是多少？",
+        "fiscal_period_filter": null,
+        "relevant_chunk_ids": [
+          "B"
+        ],
+        "retrieved": [
+          {
+            "chunk_id": "B",
+            "score": 1.0
+          }
+        ],
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "refused": false,
+        "answer": "根據財報內容：甲公司 2025 年第三季營收為 800 億元。",
+        "correct_refusal": null,
+        "false_refusal": false
+      },
+      {
+        "case_id": "missing_eps",
+        "query": "甲公司 2025 年第三季每股盈餘是多少？",
+        "fiscal_period_filter": null,
+        "relevant_chunk_ids": [],
+        "retrieved": [
+          {
+            "chunk_id": "B",
+            "score": 1.0
+          }
+        ],
+        "precision_at_k": 0.0,
+        "recall_at_k": null,
+        "refused": false,
+        "answer": "根據財報內容：甲公司 2025 年第三季營收為 800 億元。",
+        "correct_refusal": false,
+        "false_refusal": null
+      },
+      {
+        "case_id": "wrong_year",
+        "query": "甲公司 2026 年第三季毛利率是多少？",
+        "fiscal_period_filter": null,
+        "relevant_chunk_ids": [],
+        "retrieved": [
+          {
+            "chunk_id": "A",
+            "score": 1.0
+          }
+        ],
+        "precision_at_k": 0.0,
+        "recall_at_k": null,
+        "refused": false,
+        "answer": "根據財報內容：甲公司 2025 年第三季毛利率為 55%。",
+        "correct_refusal": false,
+        "false_refusal": null
+      }
+    ]
+  },
+  "after": {
+    "filter_period": true,
+    "top_k": 1,
+    "threshold": 0.6,
+    "answerable_count": 2,
+    "unanswerable_count": 2,
+    "mean_recall_at_k": 1.0,
+    "mean_precision_at_k": 1.0,
+    "correct_refusal_rate": 0.5,
+    "false_refusal_rate": 0.0,
+    "cases": [
+      {
+        "case_id": "margin",
+        "query": "甲公司 2025 年第三季毛利率是多少？",
+        "fiscal_period_filter": "2025Q3",
+        "relevant_chunk_ids": [
+          "A"
+        ],
+        "retrieved": [
+          {
+            "chunk_id": "A",
+            "score": 0.75
+          }
+        ],
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "refused": false,
+        "answer": "根據財報內容：甲公司 2025 年第三季毛利率為 55%。",
+        "correct_refusal": null,
+        "false_refusal": false
+      },
+      {
+        "case_id": "revenue",
+        "query": "甲公司 2025 年第三季營收是多少？",
+        "fiscal_period_filter": "2025Q3",
+        "relevant_chunk_ids": [
+          "B"
+        ],
+        "retrieved": [
+          {
+            "chunk_id": "B",
+            "score": 1.0
+          }
+        ],
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "refused": false,
+        "answer": "根據財報內容：甲公司 2025 年第三季營收為 800 億元。",
+        "correct_refusal": null,
+        "false_refusal": false
+      },
+      {
+        "case_id": "missing_eps",
+        "query": "甲公司 2025 年第三季每股盈餘是多少？",
+        "fiscal_period_filter": "2025Q3",
+        "relevant_chunk_ids": [],
+        "retrieved": [
+          {
+            "chunk_id": "B",
+            "score": 1.0
+          }
+        ],
+        "precision_at_k": 0.0,
+        "recall_at_k": null,
+        "refused": false,
+        "answer": "根據財報內容：甲公司 2025 年第三季營收為 800 億元。",
+        "correct_refusal": false,
+        "false_refusal": null
+      },
+      {
+        "case_id": "wrong_year",
+        "query": "甲公司 2026 年第三季毛利率是多少？",
+        "fiscal_period_filter": "2026Q3",
+        "relevant_chunk_ids": [],
+        "retrieved": [],
+        "precision_at_k": 0.0,
+        "recall_at_k": null,
+        "refused": true,
+        "answer": "根據現有財報資料，未能檢索到相關資訊，資料不足無法回答。",
+        "correct_refusal": true,
+        "false_refusal": null
+      }
+    ]
+  }
+}

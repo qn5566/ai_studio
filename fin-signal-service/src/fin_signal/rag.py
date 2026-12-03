@@ -139,12 +139,18 @@ class FinancialVectorStore:
         self._entries.append((chunk, embedding))
 
     def similarity_search(
-        self, query_embedding: list[float], top_k: int = 3
+        self,
+        query_embedding: list[float],
+        top_k: int = 3,
+        *,
+        fiscal_period: str | None = None,
     ) -> list[tuple[FinancialChunk, float]]:
         """給定查詢向量，以餘弦相似度由高到低回傳最相關的 (Chunk, 相似度分數)。"""
         scored_results: list[tuple[FinancialChunk, float]] = []
 
         for chunk, emb in self._entries:
+            if fiscal_period is not None and chunk.fiscal_period != fiscal_period:
+                continue
             sim = cosine_similarity(query_embedding, emb)
             scored_results.append((chunk, sim))
 
@@ -184,11 +190,13 @@ class FinancialRAGService:
         query: str,
         query_embedding: list[float],
         top_k: int = 2,
+        *,
+        fiscal_period: str | None = None,
     ) -> FinancialQAResponse:
         """非同步檢索相關財報段落並生成帶有 Citations 的回答。"""
         # 1. 向量相似度檢索
         retrieved_results = self.vector_store.similarity_search(
-            query_embedding=query_embedding, top_k=top_k
+            query_embedding=query_embedding, top_k=top_k, fiscal_period=fiscal_period
         )
 
         # 2. 信心度門檻檢查（Confidence Guard）
@@ -215,11 +223,13 @@ class FinancialRAGService:
 
         for c in relevant_chunks:
             source_pages.add(c.page_number)
-            citations.append({
-                "chunk_id": c.chunk_id,
-                "page_number": c.page_number,
-                "snippet": c.content,
-            })
+            citations.append(
+                {
+                    "chunk_id": c.chunk_id,
+                    "page_number": c.page_number,
+                    "snippet": c.content,
+                }
+            )
 
         # 組合標準回答格式（附帶精準引用）
         joined_context = " ".join([c.content for c in relevant_chunks])
@@ -231,5 +241,3 @@ class FinancialRAGService:
             source_pages=sorted(source_pages),
             citations=citations,
         )
-
-

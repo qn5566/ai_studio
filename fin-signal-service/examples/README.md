@@ -67,3 +67,45 @@ Recall 與 Precision 在門檻篩選前計算，摘要僅平均有答案題；�
 若模型錯誤回傳 1500 並引用整句，現有驗證仍會接受：文字與金額核對無法判斷傳聞是否證實。`test_rejects_unconfirmed_target_price_rumor` 保留「應拋出 ValueError」的目標行為，並以嚴格 `xfail` 記錄目前缺口。這不是修復完成；未來修復後測試會變成 XPASS 並使測試失敗，提醒移除標記。
 
 本次證據測試結果：10 passed、1 xfailed；未呼叫真實模型。下一步先討論如何核對來源與否定語意，再決定驗證策略，避免只加關鍵字就誤擋已澄清且保留有效目標價的新聞。
+
+
+## 目標價彙整練習：去重、更新與平均
+
+`src/fin_signal/target_price_summary.py` 為獨立教學模組，輸入是呼叫端已確認有效的 `VerifiedQuote`，不負責新聞抽取、語意驗證或人工審核，也尚未接入 API。來源、原文與審核歷史仍須由上游保存；此模組不修改輸入，也不提供持久化功能。
+
+- 同一版本的報告用同一 `report_id`，媒體轉載不重複計數；修正版必須使用不同 ID。
+- 同一證券與幣別，每家券商採用截至 `as_of` 的最新版本；時間須含時區，再檢查是否落在最近 30 天的含端點視窗內。
+- 券商、報告與證券識別需由上游統一，不能以新聞網址直接充當報告 ID。
+- 同 ID 資料衝突，或同券商最新版本時間相同卻有不同 ID，拋出錯誤要求確認，不任意挑選。
+- 不換匯、不進行 ADR 股份換算；不同證券或幣別不納入。均值用 Decimal 計算，沒有可用資料時回傳 None，不回傳 0。
+- 本練習假設修正版以較晚時間表示更新；不處理撤回、跨幣別版本更替或複雜報告繼承關係。
+
+核心案例：乙證券上午 1400、下午修正 1350；丙證券 1250 被三家媒體轉載。測試先檢查選中 yi-v2 與 bing-v1 兩份報告，再檢查平均為 1300。
+
+```bash
+python3 -m pytest tests/test_target_price_summary.py -v
+```
+
+
+## 第 12 課改善比較：明確期間篩選
+
+FinancialVectorStore 與 FinancialRAGService 新增可選 `fiscal_period`，先精確比對區塊期間再計算 Top-K；未指定時保持原有行為。呼叫端須提供如 `2026Q3` 的期間，此次不從自然語言解析或猜測。
+
+在 fin-signal-service 目錄重現相同四題的比較：
+
+```bash
+PYTHONPATH=src python3 -m fin_signal.rag_evaluation --cases examples/rag_cases.json --top-k 1 --threshold 0.6
+PYTHONPATH=src python3 -m fin_signal.rag_evaluation --cases examples/rag_cases.json --top-k 1 --threshold 0.6 --filter-period
+```
+
+完整逐題輸出保存於 `rag_period_comparison.json`。兩次只切換期間篩選，題目、人工向量、K 與門檻一致。
+
+| 指標 | 改善前 | 改善後 |
+| --- | --- | --- |
+| 有答案題平均 Recall@1 | 100% | 100% |
+| 無答案題正確拒答率 | 0/2（0%） | 1/2（50%） |
+| 有答案題錯誤拒答率 | 0/2（0%） | 0/2（0%） |
+
+2026Q3 題不再引用 2025Q3 段落，改為無結果拒答；2025Q3 毛利率、營收題仍找到 A、B。缺少 EPS 題仍錯用同期間營收，因期間篩選不檢查財務指標，這是保留的失敗案例。
+
+限制：四題與人工向量只能驗證本例的流程效果，無法代表真實財報問答品質；此次沒有新增指標核對、公司篩選、真實 Embedding、Hybrid Search 或 Rerank。
