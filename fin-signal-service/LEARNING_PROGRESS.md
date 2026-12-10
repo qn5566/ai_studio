@@ -4,11 +4,12 @@
 
 ## 最新學習接續位置
 
-**第 13 課「State、Node 與 Edge」已完成實作，含 KeyError 安全降級練習。下一步第 14 課：條件路由與工具呼叫。**
+**第 13～14 課已完成。第 14 課「條件路由與工具呼叫」三條路徑（資料足夠／不足／工具失敗）全部達標。下一步第 15 課：人工審核與恢復。**
 
 - [第 1～12 課複習手冊：12 課重點、40 題與答案](book/review-01-12.html)。可下載單一 HTML 離線閱讀，閱讀標記與課表勾選分開保存。
 - 期間篩選：相同四題與人工向量下，無答案題正確拒答率由 0% 提升至 50%，有答案題 Recall@1 維持 100%。EPS 與營收不符仍未處理。
 - 第 13 課已完成：以 LangGraph 建立直線流程（fetch_data → analyze → format_output），並完成「analyze 未回傳 analysis_result 時 format_output 安全降級」的 TDD 練習（中括號 KeyError → .get()）。3 項 graph 測試通過，全套 36 passed、1 xfailed。下一步第 14 課條件路由。
+- 第 14 課已完成：Part 1 條件路由（route_after_fetch + add_conditional_edges，空新聞跳過 analyze）；Part 2 工具呼叫與上限（call_tool 節點 + route_after_analyze/route_after_tool + call_tool self-loop 重試循環，max_attempts 節點層 + recursion_limit graph 層安全網）。三條路徑達標，另加工具成功與 recursion_limit 安全網測試。7 項 graph 測試通過，全套 40 passed、1 xfailed。下一步第 15 課人工審核與恢復。
 - 以下原始統計與勾選保留早期紀錄，未全面重新驗證；不作為最新接續位置或完整產品交付聲明。最新詳細紀錄請見 [CHECKPOINT.md](CHECKPOINT.md)。
 
 ## 課程目標與統計
@@ -64,7 +65,7 @@
 ### 第四階段：LangGraph 與流程追蹤（第 7～8 週）
 
 - [x] **第 13 課：State、Node 與 Edge**。把已可運作的分析步驟整理成 Graph。完成條件：執行「輸入 → 取得資料 → 分析 → 輸出」，並能說明狀態更新。✅ 已完成：build_analysis_graph 直線流程 + analyze_node 注入 + format_output .get() 安全降級，3 項測試通過。
-- [ ] **第 14 課：條件路由與工具呼叫**。依資料是否足夠決定下一步，設定循環與工具呼叫上限。完成條件：測試資料足夠、不足及工具失敗三種路徑。
+- [x] **第 14 課：條件路由與工具呼叫**。依資料是否足夠決定下一步，設定循環與工具呼叫上限。完成條件：測試資料足夠、不足及工具失敗三種路徑。✅ 已完成：route_after_fetch/route_after_analyze/route_after_tool 三個條件路由 + call_tool 節點 + self-loop 重試循環 + max_attempts/recursion_limit 雙層上限，7 項測試通過。
 - [ ] **第 15 課：人工審核與恢復**。學習持久化狀態、暫停與恢復。完成條件：流程能等待人工決定，再從保存的狀態繼續。
 - [ ] **第 16 課：流程追蹤與評估**。選一種追蹤工具，記錄節點耗時、成本與錯誤。完成條件：能從紀錄找出慢或失敗的步驟，並測試完整 Graph。
 
@@ -178,6 +179,7 @@ python3 -m pip install -e ".[dev]"
 
 | 紀錄日期 | 內容 | 結果 |
 | --- | --- | --- |
+| 2026-12-10 | 第 14 課實作：條件路由（route_after_fetch + add_conditional_edges）＋工具呼叫（call_tool 節點 + self-loop 重試循環 + max_attempts/recursion_limit 雙層上限） | 7 項 graph 測試通過；全套 40 passed、1 xfailed；Ruff 通過。三條路徑達標，第 14 課標記完成，進入第 15 課 |
 | 2026-12-10 | 第 13 課實作：LangGraph 直線流程 State/Node/Edge；加深「key 不存在 vs 值為 None」→ format_output 改 .get() 安全降級 | 3 項 graph 測試通過；全套 36 passed、1 xfailed；Ruff 通過。第 13 課標記完成，進入第 14 課 |
 | 2026-11-27 | 第 12 課概念：Recall／Precision、Top-K 取捨、Rerank、Hybrid Search 與 RRF | 已存問答與待複習處；RRF 檢核尚未作答，未實作或執行測試，第 12 課未標記完成 |
 | 2026-11-23 | 複習結構化輸出、Pydantic 必填與空值、原文證據與人工評估；開始第 7 課錯誤處理及 Mock | 證據驗證程式與案例已存檔，13 項測試通過；重試邏輯尚待實作，詳見 CHECKPOINT.md |

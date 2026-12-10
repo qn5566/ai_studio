@@ -1,9 +1,9 @@
-"""第 13 課測試：驗證 StateGraph 的狀態傳遞與直線流程。"""
+"""第 13～14 課測試：StateGraph 狀態傳遞、條件路由與工具呼叫。"""
 
 import pytest
 
 from fin_signal.graph import build_analysis_graph
-from fin_signal.schemas import EventCategory, SentimentType
+from fin_signal.schemas import EventCategory, SentimentType, SignalAnalysisResponse
 
 
 @pytest.mark.asyncio
@@ -61,3 +61,112 @@ async def test_graph_degrades_when_analyze_missing_result():
 
     assert "[NVDA]" in final_state["final_report"]
     assert "無法產生分析報告" in final_state["final_report"]
+
+
+@pytest.mark.asyncio
+async def test_graph_skips_analyze_when_news_empty():
+    """news_text 為空時跳過 analyze，直接 format_output，避免 content 驗證失敗。"""
+
+    def empty_fetcher(ticker):
+        return ""
+
+    graph = build_analysis_graph(news_fetcher=empty_fetcher)
+    final_state = await graph.ainvoke({"ticker": "NVDA"})
+
+    # analyze 被跳過 → analysis_result 不存在或為 None
+    assert final_state.get("analysis_result") is None
+    assert "[NVDA]" in final_state["final_report"]
+    assert "無法產生分析報告" in final_state["final_report"]
+
+
+@pytest.mark.asyncio
+async def test_graph_tool_fails_after_retries():
+    """低信心分析 + 工具持續失敗 + 重試耗盡 → 走工具失敗路徑。"""
+
+    async def low_conf_analyze(state):
+        return {"analysis_result": SignalAnalysisResponse(
+            request_id="t1",
+            ticker=state["ticker"],
+            sentiment=SentimentType.NEUTRAL,
+            event_category=EventCategory.GENERAL,
+            signal_score=0.0,
+            confidence=0.4,
+            rationale="low confidence",
+            latency_ms=1.0,
+        )}
+
+    def always_fail_tool(ticker):
+        raise RuntimeError("tool down")
+
+    graph = build_analysis_graph(
+        analyze_node=low_conf_analyze,
+        tool_fn=always_fail_tool,
+        max_attempts=2,
+    )
+    final_state = await graph.ainvoke(
+        {"ticker": "NVDA"}, config={"recursion_limit": 10}
+    )
+
+    assert final_state["tool_attempts"] == 2
+    assert final_state["tool_failed"] is True
+    assert final_state.get("tool_result") is None
+    assert "補強失敗" in final_state["final_report"]
+
+
+@pytest.mark.asyncio
+async def test_graph_tool_succeeds_low_confidence():
+    """低信心分析 + 工具成功 → 補強結果寫入報告，不循環。"""
+
+    async def low_conf_analyze(state):
+        return {"analysis_result": SignalAnalysisResponse(
+            request_id="t2",
+            ticker=state["ticker"],
+            sentiment=SentimentType.NEUTRAL,
+            event_category=EventCategory.GENERAL,
+            signal_score=0.0,
+            confidence=0.4,
+            rationale="low confidence",
+            latency_ms=1.0,
+        )}
+
+    def rating_tool(ticker):
+        return "分析師評等 BUY"
+
+    graph = build_analysis_graph(analyze_node=low_conf_analyze, tool_fn=rating_tool)
+    final_state = await graph.ainvoke(
+        {"ticker": "NVDA"}, config={"recursion_limit": 10}
+    )
+
+    assert final_state.get("tool_result") == "分析師評等 BUY"
+    assert final_state["tool_failed"] is False
+    assert "補強：分析師評等 BUY" in final_state["final_report"]
+
+
+@pytest.mark.asyncio
+async def test_recursion_limit_stops_runaway_loop():
+    """節點重試邏輯失效導致無限循環時，recursion_limit 為 graph 層級安全網。"""
+    from langgraph.errors import GraphRecursionError
+
+    async def low_conf_analyze(state):
+        return {"analysis_result": SignalAnalysisResponse(
+            request_id="t3",
+            ticker=state["ticker"],
+            sentiment=SentimentType.NEUTRAL,
+            event_category=EventCategory.GENERAL,
+            signal_score=0.0,
+            confidence=0.4,
+            rationale="low",
+            latency_ms=1.0,
+        )}
+
+    def always_fail_tool(ticker):
+        raise RuntimeError("tool down")
+
+    # max_attempts 設極大，模擬「節點邏輯永不停止重試」的失效情況
+    graph = build_analysis_graph(
+        analyze_node=low_conf_analyze,
+        tool_fn=always_fail_tool,
+        max_attempts=1_000_000,
+    )
+    with pytest.raises(GraphRecursionError):
+        await graph.ainvoke({"ticker": "NVDA"}, config={"recursion_limit": 6})

@@ -2,7 +2,7 @@
 
 ## 最新存檔：2026-12-10（Asia/Taipei）
 
-### 目前接續位置：第 13 課完成，進入第 14 課條件路由
+### 目前接續位置：第 14 課完成，進入第 15 課人工審核與恢復
 
 - 第 13 課「State、Node 與 Edge」已完成實作：以 LangGraph 建立 `build_analysis_graph` 直線流程 `START → fetch_data → analyze → format_output → END`，定義 `AnalysisState`（TypedDict, total=False）、三個 Node、固定 Normal Edge。
 - 複用既有 `SignalAnalysisService`（規則模式預設），未呼叫真實 Gemini；news_fetcher、service 與 analyze_node 可注入。
@@ -10,6 +10,13 @@
 - 驗證：test_graph.py 3 passed；全套 36 passed、1 xfailed；Ruff All checks passed。未呼叫真實模型。
 - 實作界線：仍為固定直線 Graph，無條件分支、無循環、無工具呼叫、無人工暫停。pyproject.toml 新增 `langgraph>=0.2.0` 依賴。不是多 Agent 系統。
 - 下次接第 14 課：把 fetch_data 出去的 Normal Edge 換成 Conditional Edge（`add_conditional_edges`），依 `news_text` 是否為空決定走 analyze 或直接 format_output。
+- 第 14 課「條件路由與工具呼叫」已完成實作（Part 1＋Part 2，全程 TDD）：
+- Part 1 條件路由：加 `route_after_fetch`，把 `fetch_data` 出去的 Normal Edge 換成 `add_conditional_edges`，依 `news_text` 空不空決定走 analyze 或直接 format_output。空新聞不再因 `content` 驗證失敗而崩潰。
+- Part 2 工具呼叫與上限：加 `call_tool` 節點（注入 `tool_fn`）、`route_after_analyze`（依信心高低）、`route_after_tool`（成功/可重試/耗盡）。`call_tool → call_tool` self-loop 為重試循環；`max_attempts` 為節點層上限，`recursion_limit`（invoke config）為 graph 框架層安全網（已驗證 `GraphRecursionError`）。
+- 三條路徑全部達標：資料足夠、資料不足、工具失敗；另加工具成功與 recursion_limit 安全網測試。
+- 驗證：test_graph.py 7 passed；全套 40 passed、1 xfailed；Ruff All checks passed。未呼叫真實模型。
+- 實作界線：工具為注入的純函式，非 LangChain `@tool`/LLM 自主呼叫；非多 Agent 系統；補強結果只接在報告後未重新推論。
+- 下次接第 15 課：人工審核與恢復（持久化狀態、暫停與恢復，如 interrupt_before/checkpointer）。
 
 ---
 
