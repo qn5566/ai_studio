@@ -1,6 +1,19 @@
 # 學習進度存檔與交接紀錄 (Checkpoint)
 
-## 最新存檔：2026-12-03（Asia/Taipei）
+## 最新存檔：2026-12-10（Asia/Taipei）
+
+### 目前接續位置：第 13 課完成，進入第 14 課條件路由
+
+- 第 13 課「State、Node 與 Edge」已完成實作：以 LangGraph 建立 `build_analysis_graph` 直線流程 `START → fetch_data → analyze → format_output → END`，定義 `AnalysisState`（TypedDict, total=False）、三個 Node、固定 Normal Edge。
+- 複用既有 `SignalAnalysisService`（規則模式預設），未呼叫真實 Gemini；news_fetcher、service 與 analyze_node 可注入。
+- 加深練習（TDD）：發現 `format_output` 用 `state["analysis_result"]` 在 analyze 未回傳該 key 時會 KeyError；先寫失敗測試 `test_graph_degrades_when_analyze_missing_result`（RED），再改 `state.get(...)` 安全降級（GREEN）。新增 `analyze_node` 注入參數以利測試與替換分析步驟。
+- 驗證：test_graph.py 3 passed；全套 36 passed、1 xfailed；Ruff All checks passed。未呼叫真實模型。
+- 實作界線：仍為固定直線 Graph，無條件分支、無循環、無工具呼叫、無人工暫停。pyproject.toml 新增 `langgraph>=0.2.0` 依賴。不是多 Agent 系統。
+- 下次接第 14 課：把 fetch_data 出去的 Normal Edge 換成 Conditional Edge（`add_conditional_edges`），依 `news_text` 是否為空決定走 analyze 或直接 format_output。
+
+---
+
+## 歷史存檔：2026-12-03（Asia/Taipei）
 
 ### 目前接續位置：先複習第 1～12 課，暫停第 13 課
 
