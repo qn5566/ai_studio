@@ -82,3 +82,4 @@ Thumbs.db
 models/
 weights/
 data/cache/
+fin-signal-service/data/audits/

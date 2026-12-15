@@ -1,6 +1,71 @@
 # 學習進度存檔與交接紀錄 (Checkpoint)
 
-## 最新存檔：2026-12-10（Asia/Taipei）
+## 最新存檔：2026-12-15（Asia/Taipei）
+
+### 第 18 課概念學習結束：基準評估
+
+- 基礎模型選定 Qwen/Qwen2.5-0.5B-Instruct，基準與 LoRA 使用同一模型、提示、資料切分、解析器與指標。
+- 新增 finetuning_evaluation.py，以固定對應表解析 BULLISH／BEARISH／NEUTRAL 及 POSITIVE／NEGATIVE 別名；說明文字或空字串記為格式錯誤。
+- evaluate_sentiment_predictions 保存原始輸出與解析標籤，計算 Accuracy、各類別 F1、Macro F1、格式錯誤數及平均延遲。新增 9 項測試，全套 68 passed、1 xfailed，Ruff 通過。
+- 尚未下載或執行 Qwen 模型，因此目前只有評估框架，尚無可重現的實際基準分數。
+- 使用者決定本單元不繼續實作。已理解 Tokenizer、max_length、batch size、gradient accumulation、Epoch、learning rate、loss、overfitting、early stopping、checkpoint selection、固定提示詞與低隨機性推論。
+- 第 18 課以「概念學習結束」保存。原完成條件要求可重現基準數據，目前尚未達成，因此不記錄任何 Qwen Macro F1、推論延遲或格式錯誤實測結果。
+
+---
+
+### 第 17 課核心設計完成：模型微調研究問題與資料切分
+
+- 已選擇模型微調路線，任務為 BULLISH／BEARISH／NEUTRAL 金融新聞三分類，主要比較指標為 Macro F1。
+- 硬體限制為 Apple M3、16 GB，單次訓練上限 30 分鐘。第一版規劃約 0.5B 模型、LoRA、最多約 2,000 筆、max length 256，正式設定依小批試跑調整。
+- 已定義時間順序切分、event_group_id 整組分割、轉載去重、測試集隔離、混合訊息標註優先順序、雙人一致性檢查及授權閘門。
+- 新增 FINETUNING_RESEARCH_PLAN.md，保存可驗證研究問題、硬體預算、標註規則、70／15／15 目標切分、評估方式與實驗前待確認事項。
+- 使用者選擇 zhihangliu/alphavantage_financial_sentiment_news 作為暫定資料集。資料卡標示 MIT，20,000 筆且有 time 欄位；原始新聞權利與標籤來源說明不足，先標記 license_pending。
+- 已知訓練分割 bearish 730、bullish 8,565、neutral 6,705，需審核類別不平衡、完整時間範圍、重複內容與 100 筆人工標籤品質。
+- 新增 dataset_audit.py：以固定 seed 分層抽取 bearish 34、bullish 33、neutral 33，加入 human_label、agrees、review_reason，並彙整整體及各類別一致率。資料不足時明確報錯。
+- 新增 create_label_audit.py，透過 Hugging Face rows API 隨機讀取資料頁，保留來源 split 與 row index，累積足夠三類後產生本機 CSV。
+- 已實際建立 data/audits/alpha_label_audit.csv，共 100 筆，bearish 34、bullish 33、neutral 33，八個欄位完整，尚未填寫人工審核。修正 Git 忽略規則並以 git check-ignore 驗證 CSV 不會提交。
+- 新增 5 項測試驗證抽樣數量、重現性、來源追溯、缺少類別與審核彙整；全套 59 passed、1 xfailed，Ruff 通過。
+- 人工抽查依使用者要求在 23 筆停止，9 筆一致，暫時一致率約 39.1%。此結果只作概念練習，剩餘樣本未審核，資料集仍為暫定且 license_pending。
+- 選定 Qwen/Qwen2.5-0.5B-Instruct 作為約 0.5B 基礎模型，資料卡標示 Apache 2.0。第 17 課已完成可驗證研究問題、硬體限制、標註規則、授權閘門與防洩漏切分設計；正式訓練仍須完成資料授權及品質驗收。
+
+---
+
+## 歷史存檔：2026-12-15（第 16 課）
+
+### 第 16 課完成：流程追蹤、成本語意與完整 Graph 評估
+
+- 已理解以 thread_id 區分案件，工具每次嘗試都要分別保存耗時、狀態與錯誤，包含先失敗後成功的完整歷程。
+- AnalysisState 新增 tool_attempts_log。call_tool 使用 perf_counter 計算每次耗時，成功與例外皆追加 attempt、duration_ms、status、error。
+- 新增回歸測試驗證第一次逾時、第二次成功時保留兩筆紀錄，原有工具成功、重試耗盡與人工審核流程維持正常。
+- 人工審核前新增 prepare_review 節點，把第一次送審的 UTC 時間寫入 review_requested_at，再進入 interrupt。恢復時以原時間計算 review_waiting_ms，避免 human_review 重跑時覆蓋開始時間。
+- now_fn 可注入固定時間供測試使用。新增測試驗證送審狀態已保存時間、恢復後仍保留原值，並正確計算 3500 ms。
+- node_traces 依序追加 fetch_data、analyze、format_output 的 duration_ms、status、error。分析函式包含注入版本都由非同步包裝層 await 並計時。
+- fetch_data 或 analyze 發生例外時保存 failed 紀錄並安全降級，分析失敗以 analysis_result=None 進入既有「無法產生分析報告」流程。perf_counter_fn 可注入固定單調時間供測試。
+- 新增成功順序與固定耗時測試，以及分析例外追蹤與降級測試。test_graph.py 17 passed；全套 50 passed、1 xfailed；修改檔案 Ruff 通過。
+- 新增 graph_evaluation.py 的 summarize_graph_run，輸出一般節點總耗時、最慢節點、失敗節點、工具嘗試次數與耗時，以及獨立的人工等待時間。空追蹤也能安全回傳零值與 None。
+- 彙整測試確認一般節點 62 ms、工具 11 ms 與人工等待 8 小時分開計算。全套 52 passed、1 xfailed；相關檔案 Ruff 通過。
+- AnalysisState 新增 analysis_mode 與可選 model_usage。預設規則模式明確回報 input_tokens=0、output_tokens=0、model_cost_usd=0.0；LLM 已呼叫但缺少用量時回報 None，已知用量則由 model_usage 帶入摘要。
+- 新增真實預設 Graph 的端到端摘要測試，確認規則模式零成本、節點摘要可用且無失敗；另測試 LLM 未知用量維持 None。全套 54 passed、1 xfailed；相關檔案 Ruff 通過。
+- 已符合第 16 課完成條件：能記錄節點耗時、工具重試、錯誤、人工等待與成本語意，找出最慢／失敗節點，並以完整 Graph State 驗證摘要。下一步第 17 課選擇延伸專題路線並定義研究問題與資料切分。
+
+---
+
+## 歷史存檔：2026-12-14（Asia/Taipei）
+
+### 第 15 課核心實作完成：人工審核、暫停與跨程序恢復
+
+- 已理解 State／執行位置保存、thread_id、interrupt 與 Command(resume=...)，以及記憶體保存隨程序結束消失，跨重啟恢復需要資料庫。
+- build_analysis_graph 新增可選 require_review 與注入 checkpointer。啟用審核後，所有原本通往輸出的路徑先進 human_review，核准產生報告，駁回直接 END 並保留分析結果與 approved=False。
+- interrupt 提供 JSON 相容的新聞、分析結果與工具狀態，恢復值要求 bool。每件新案件使用獨立 thread_id，恢復同一案件使用原 ID。
+- TDD：新增測試先得到 4 failed、7 passed，再實作至全套 44 passed、1 xfailed。修改檔案 Ruff 通過。使用 fin-signal-service/.venv/bin/python，環境已有 langgraph 與 google-genai。
+- 後續新增 langgraph-checkpoint-sqlite 依賴與 examples/review_sqlite.py，以 AsyncSqliteSaver 管理非同步連線，提供 start／approve／reject。新案拒絕重用已有 thread_id，恢復前檢查待審 interrupt。
+- 兩項新增測試先在獨立 Python 子程序送審，程序結束後由新 Graph／新連線恢復，核對新聞、分析結果與待執行節點，驗證核准／駁回、其他 thread 隔離，以及恢復不重抓新聞。
+- 最新全套 46 passed、1 xfailed，修改程式 Ruff 通過。已具備持久化、暫停及恢復的核心完成條件，第 15 課實作標記完成。
+- 下次先閱讀 SQLite 範例，確認同資料庫與同 thread_id 的使用，再接第 16 課流程追蹤與評估。
+
+---
+
+## 歷史存檔：2026-12-10（Asia/Taipei）
 
 ### 目前接續位置：第 14 課完成，進入第 15 課人工審核與恢復
 

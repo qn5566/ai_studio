@@ -109,3 +109,30 @@ PYTHONPATH=src python3 -m fin_signal.rag_evaluation --cases examples/rag_cases.j
 2026Q3 題不再引用 2025Q3 段落，改為無結果拒答；2025Q3 毛利率、營收題仍找到 A、B。缺少 EPS 題仍錯用同期間營收，因期間篩選不檢查財務指標，這是保留的失敗案例。
 
 限制：四題與人工向量只能驗證本例的流程效果，無法代表真實財報問答品質；此次沒有新增指標核對、公司篩選、真實 Embedding、Hybrid Search 或 Rerank。
+
+
+## 第 15 課 SQLite 人工審核
+
+在 fin-signal-service 目錄啟用虛擬環境並安裝 `python -m pip install -e ".[dev]"` 後執行。
+
+```bash
+python examples/review_sqlite.py start --db /tmp/fin-reviews.sqlite --thread-id review-001
+python examples/review_sqlite.py approve --db /tmp/fin-reviews.sqlite --thread-id review-001
+```
+
+兩個指令各自啟動獨立 Python 程序。第一個指令分析並保存待審狀態後結束，第二個從相同資料庫與 thread_id 恢復，核准後輸出報告。駁回時將 `approve` 改為 `reject`。每件新案件使用新的 thread_id，已存在的案件會拒絕再次 start。
+
+使用 AsyncSqliteSaver 搭配現有非同步 Graph，連線在 async with 結束時關閉。此範例使用模擬新聞與規則分析。pytest 以暫存資料庫驗證跨程序恢復、案件隔離及核准／駁回，恢復時保留原分析且不重抓新聞。
+
+
+## 第 17 課標籤人工抽查
+
+以下指令從 Hugging Face rows API 讀取 Alpha Vantage Financial Sentiment News 的隨機資料頁，建立 100 筆分層審核檔。
+
+```bash
+PYTHONPATH=src python examples/create_label_audit.py
+```
+
+輸出為 `data/audits/alpha_label_audit.csv`，包含來源 split、row index、新聞、時間、原始標籤、人工標籤、是否一致與爭議原因。類別固定為 bearish 34、bullish 33、neutral 33；`--seed` 可控制可重現抽樣。
+
+`data/audits/` 已加入 Git 忽略，審核新聞不會進入版本庫。資料卡授權及原始新聞權利仍待核對，本檔只供本機研究審核。
