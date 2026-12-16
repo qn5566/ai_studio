@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "experiment_id": null,
+  "status": "planned",
+  "created_at_utc": null,
+  "git_commit": null,
+  "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "model_revision": null,
+  "dataset": "zhihangliu/alphavantage_financial_sentiment_news",
+  "dataset_revision": null,
+  "dataset_license_status": "license_pending",
+  "split_version": null,
+  "prompt_version": "sentiment-v1",
+  "seed": 42,
+  "training": {
+    "method": "LoRA",
+    "rank": 8,
+    "alpha": 16,
+    "dropout": 0.05,
+    "target_modules": ["q_proj", "v_proj"],
+    "learning_rate": 0.0002,
+    "epochs": 1,
+    "max_length": 256,
+    "batch_size": 1,
+    "gradient_accumulation": 8
+  },
+  "environment": {
+    "hardware": "Apple M3",
+    "memory_gb": 16,
+    "python_version": null,
+    "dependency_lock": null
+  },
+  "metrics": {
+    "macro_f1": null,
+    "f1_by_label": null,
+    "format_error_rate": null,
+    "training_seconds": null,
+    "average_latency_ms": null,
+    "peak_memory_mb": null
+  },
+  "limitations": [
+    "No metric may be filled before the corresponding experiment is executed.",
+    "Dataset rights and label quality require validation before formal training."
+  ]
+}

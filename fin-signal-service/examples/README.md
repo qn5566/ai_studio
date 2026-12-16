@@ -136,3 +136,10 @@ PYTHONPATH=src python examples/create_label_audit.py
 輸出為 `data/audits/alpha_label_audit.csv`，包含來源 split、row index、新聞、時間、原始標籤、人工標籤、是否一致與爭議原因。類別固定為 bearish 34、bullish 33、neutral 33；`--seed` 可控制可重現抽樣。
 
 `data/audits/` 已加入 Git 忽略，審核新聞不會進入版本庫。資料卡授權及原始新聞權利仍待核對，本檔只供本機研究審核。
+
+
+## 第 22 課實驗版本紀錄
+
+`experiment_record.template.json` 保存程式、模型、資料、提示詞、LoRA 設定、執行環境、指標與限制。開始實驗時複製一份並填入實際 revision；尚未執行的指標維持 `null`，不可填入預期值。
+
+GitHub Actions 的 `.github/workflows/ci.yml` 會在 push、Pull Request 或手動觸發時，以 Python 3.11 與 3.13 執行 Ruff 和 pytest。測試使用 Mock，不需要 Gemini API 金鑰。

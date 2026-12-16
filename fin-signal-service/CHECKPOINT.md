@@ -1,6 +1,70 @@
 # 學習進度存檔與交接紀錄 (Checkpoint)
 
-## 最新存檔：2026-12-15（Asia/Taipei）
+## 最新存檔：2026-12-16（Asia/Taipei）
+
+### 環境延後實作清單
+
+- 使用者確認目前主機不適合完成模型與部署實測，將在更換主機後一起接續。
+- 待補順序：檢查新主機硬體與 Python／GPU 環境 → Qwen 基準 → LoRA／QLoRA 訓練 → Macro F1 與資源報告 → Docker build／run／health → GitHub Actions 遠端 CI 與 Branch Protection。
+- 延後項目不視為失敗或已完成，也不在作品集與履歷中宣稱已有模型分數、模型權重、容器實測或遠端 CI 成功紀錄。
+- 目前先完成第 23～24 課的作品集與面試準備，所有文字需清楚區分已實作、概念完成與待換機驗證。
+
+---
+
+## 歷史存檔：2026-12-16（第 22 課）
+
+### 第 22 課進行中：CI 與版本紀錄
+
+- 新增 .github/workflows/ci.yml，push、pull_request 與手動觸發，Python 3.11／3.13 矩陣，執行 Ruff 與 pytest；fail-fast=false 讓兩個版本都保留結果。
+- CI 只安裝 .[dev] 並使用既有 Mock 測試，不注入或呼叫真實 Gemini API 金鑰。權限限制為 contents: read，重複分支執行會取消舊工作。
+- 新增 examples/experiment_record.template.json，保存 Git commit、模型與資料 revision、授權狀態、提示詞、seed、LoRA 設定、環境、指標及限制；未實測指標保持 null。
+- JSON 與 YAML 語法解析通過，Ruff 通過，全套 68 passed、1 xfailed。
+- Workflow 尚未 push 到 GitHub 並實際執行，因此 Python 3.11／3.13 的遠端 CI 結果仍待確認。依賴尚無 lockfile，Git 操作目前也受本機 Xcode 授權未接受影響。
+- 已理解 Branch Protection 必要檢查、pip cache 與 lockfile 的差異，以及 GitHub Actions 可進一步固定完整 commit SHA。第 22 課概念與設定完成，遠端 CI 和分支保護仍待驗證。
+- 下一步第 23 課作品集與展示。
+
+---
+
+## 歷史存檔：2026-12-16（第 21 課）
+
+### 第 21 課進行中：Docker 與可重現啟動
+
+- 新增 Dockerfile，使用 python:3.13.16-slim-bookworm、正式 dependencies、非 root app 使用者、0.0.0.0:8000 Uvicorn 與標準函式庫 /health HEALTHCHECK。
+- 新增 .dockerignore，排除 .env、Git、虛擬環境、快取、測試、教材、資料、模型、權重與 SQLite，避免金鑰及大型本機產物進入 Image。
+- SPEC.md 新增 build、run、port mapping、健康檢查與啟動時環境變數說明，並註明 API 預設仍使用規則模式。
+- Docker CLI 未安裝，無法實際 build／run Image。已確認 Docker Hub 存在 3.13.16-slim-bookworm 標籤，並以 Dockerfile 相同的 Uvicorn 入口在本機啟動，/health 回傳 200 與預期 JSON，再正常關閉。
+- 全套 68 passed、1 xfailed，Ruff 通過。Python dependencies 仍採版本範圍，沒有完整 lockfile，因此容器尚未達到完全鎖定的可重現性。
+- 已理解 Image 放程式、Volume／外部資料庫保存狀態、啟動時注入秘密、stdout／stderr 收集 log；SQLite 待審狀態若只放容器內會隨容器刪除。
+- 已理解 SIGTERM 正常關閉、FastAPI lifespan 清理、CPU／記憶體限制，以及依模型實測啟動時間調整健康檢查 start-period。
+- 第 21 課概念完成，實作設定已準備；原定 Docker build 與容器健康檢查仍因 CLI 未安裝而未完成。下一步第 22 課 CI 與版本紀錄。
+
+---
+
+## 歷史存檔：2026-12-16（第 20 課）
+
+### 第 20 課概念學習完成：結果與限制
+
+- 已理解只能報告實際執行的數據，設計、預期與實測結果必須分開；不得宣稱未執行的 Macro F1 改善。
+- 結論需限定於本次資料、模型、LoRA 設定、訓練預算與測試集，單次失敗或成功不能推廣到所有金融情緒任務。
+- 多 seed 結果需同時報告平均、範圍與穩定性，並查看各類別 F1、混淆矩陣、格式錯誤與失敗案例。
+- 模型選擇需一起比較品質、訓練時間、推論延遲與記憶體。Macro F1 只代表情緒分類品質，不代表交易報酬或策略有效性。
+- 第 18、19 課未執行模型推論與 LoRA 訓練，因此本課沒有實際結果可整理，也沒有交易回測。本課只完成結果解讀與限制概念。
+
+---
+
+## 歷史存檔：2026-12-16（第 19 課）
+
+### 第 19 課概念學習完成：LoRA 延伸實驗
+
+- 已理解 LoRA rank、alpha、dropout 與 target_modules 的角色，以及一次只調整主要變數的實驗設計。
+- 第一輪概念實驗為 rank 4／alpha 8 與 rank 8／alpha 16，固定 dropout 0.05、q_proj／v_proj、seed 42，再以多個 seeds 檢查穩定性。
+- 已理解 adapter 與 merged model 的保存差異、基礎模型版本追溯，以及 QLoRA 以量化基礎模型降低記憶體需求。
+- 評估需同時記錄 Macro F1、各類別 F1、格式錯誤、訓練時間、推論延遲與資源用量，並保存失敗案例。
+- 本課依使用者方向只完成概念，未執行 LoRA／QLoRA 訓練，沒有微調後分數或模型權重。
+
+---
+
+## 歷史存檔：2026-12-15（第 18 課）
 
 ### 第 18 課概念學習結束：基準評估
 

@@ -1,10 +1,22 @@
 # 金融 AI 開發：課程與學習進度
 
-最後更新：2026-12-15
+最後更新：2026-12-16
 
 ## 最新學習接續位置
 
-**第 18 課概念學習已結束，實際 Qwen 基準依使用者決定跳過。下一步可接第 19 課 LoRA 延伸實驗概念。**
+**模型、Docker 與遠端 CI 實測依使用者決定延後到其他主機接續。目前進入第 23 課：作品集與展示。**
+
+- 2026-12-16 換機接續決定：待新主機完成 Qwen 基準、LoRA／QLoRA、Macro F1 與資源實測、Docker build／run／health、遠端 GitHub Actions 與 Branch Protection。現階段不宣稱這些項目已實測完成。
+
+- 2026-12-16 第 22 課實作：新增 push／PR／手動觸發的 Python 3.11、3.13 CI，執行 Ruff 與 pytest，不使用真實 Gemini 金鑰；新增實驗紀錄 JSON 範本。YAML／JSON 解析通過，全套 68 passed、1 xfailed。遠端 CI 尚未執行。
+- 2026-12-16 第 22 課概念完成：理解必要 status checks、Branch Protection、cache／lockfile 差異與 Actions SHA 固定。設定已完成，遠端 workflow 與分支保護仍待確認。
+
+- 2026-12-16 第 21 課實作：Python 3.13.16 slim、非 root、正式依賴、Uvicorn、HEALTHCHECK、秘密與大型檔案排除。Docker Hub 標籤存在，本機相同入口 /health 200；全套 68 passed、1 xfailed，Ruff 通過。Docker 容器與完整 dependency lock 尚未驗證。
+- 2026-12-16 第 21 課概念完成：理解 Volume／外部資料庫持久化、秘密注入、log 收集、SIGTERM 與 lifespan、資源限制及健康檢查啟動寬限。Docker 實機驗證仍待補。
+
+- 2026-12-16 第 20 課概念完成：區分設計、預期與實測結果；限制結論適用範圍；評估多 seed 穩定性、各類別指標、延遲與資源。Macro F1 只代表分類品質，不等於交易績效。因未執行模型與 LoRA，本課沒有實際分數或回測結果。
+
+- 2026-12-16 第 19 課概念完成：理解 rank、alpha、dropout、target modules、seed、adapter／merged model、QLoRA 與受控實驗矩陣；評估需包含品質、時間、資源與失敗案例。未執行實際微調，沒有模型權重或實驗分數。
 
 - 2026-12-15 第 18 課起點：選定 Qwen/Qwen2.5-0.5B-Instruct；固定標籤對應，保存原始輸出，計算 Accuracy、各類別 F1、Macro F1、格式錯誤與延遲。全套 68 passed、1 xfailed，Ruff 通過。尚未下載或執行模型。
 - 2026-12-15 第 18 課結束：已理解 Tokenizer、序列截斷、有效 batch、Epoch、learning rate、loss、overfitting、early stopping、最佳 checkpoint 與固定推論條件。使用者決定跳過實際模型執行，因此沒有可重現的基準分數，本課不標記完整實作通關。

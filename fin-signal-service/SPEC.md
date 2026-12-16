@@ -82,3 +82,37 @@ fin-signal-service/
    - 執行測試，確認全數通過（Green）。
 3. **階段 3：重構與工程規範**
    - 代碼重構、Ruff 靜態分析與型別優化。
+## 7. Docker 啟動
+
+正式 Image 使用 Python 3.13.16 slim、只安裝基本 dependencies，並以非 root 的 `app` 使用者執行 Uvicorn。
+
+```bash
+docker build -t fin-signal-service:0.1.0 .
+docker run --rm --name fin-signal-service -p 9000:8000 fin-signal-service:0.1.0
+```
+
+啟動後驗證：
+
+```bash
+curl http://localhost:9000/health
+```
+
+預期回應：
+
+```json
+{"status":"healthy","service":"fin-signal-service"}
+```
+
+需要 Gemini 模式的部署可在容器啟動時注入金鑰：
+
+```bash
+docker run --rm --name fin-signal-service \
+  --env-file .env \
+  -p 9000:8000 \
+  fin-signal-service:0.1.0
+```
+
+`.env` 由 `.dockerignore` 排除，不會進入建置內容。現有 API 啟動預設仍使用規則模式，因此只傳入 `GEMINI_API_KEY` 不會自動切換成 Gemini 模式。
+
+基礎 Image 固定為 `python:3.13.16-slim-bookworm`，且已確認 Docker Hub 存在此標籤。Python 套件目前仍依 `pyproject.toml` 的版本範圍解析，尚未建立完整 lockfile，因此不同日期建置可能取得不同的相依套件版本。正式追求完全可重現部署時，需再加入鎖定檔或固定 constraints。
+
