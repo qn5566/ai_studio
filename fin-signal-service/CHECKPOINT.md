@@ -1,6 +1,42 @@
 # 學習進度存檔與交接紀錄 (Checkpoint)
 
-## 最新存檔：2026-12-16（Asia/Taipei）
+## 最新存檔：2026-12-17（Asia/Taipei）
+
+### 課程修正：補回 PostgreSQL 核心
+
+- 第 15 課使用 SQLite 完成人工審核持久化，但先前沒有補正式環境常用的 PostgreSQL。使用者指出此缺口，需在第 23 課前補完。
+- 內容包含 PostgreSQL 與 SQLite／MySQL 對照、資料表與型別、主鍵／外鍵／索引、transaction、併發與 row locking、連線池、async driver、migration、環境變數與備份觀念。
+- 實作目標為保存人工審核案件與狀態，支援建立、查詢、核准／駁回的 transaction，並避免兩位審核者同時處理同一案件。
+- 若目前主機缺少 PostgreSQL server，先完成 SQL、schema、repository 與測試設計，實際資料庫整合可跟 Docker／換機驗證一起補上。
+- 下一步先完成 PostgreSQL 核心，再進入第 23～24 課。
+
+---
+
+## 歷史存檔：2026-12-17（PyTorch 補課）
+
+### PyTorch 核心補課實作完成
+
+- 新增獨立 ml 選用依賴，包含 torch>=2.7.0 與 numpy>=2.0.0；本機實際安裝 PyTorch 2.15.0、NumPy 2.5.5，Apple MPS 可用。正式 API 與 Docker 基本安裝不包含 ML 套件。
+- 新增 pytorch_basics.py：Tensor 教學資料、DataLoader、Linear 三分類 nn.Module、CrossEntropyLoss、Adam、zero_grad、forward、backward、step、train／eval、no_grad、checkpoint 保存與載入。
+- 新增 pytorch_sentiment_basics.py 可執行範例。本機 MPS 實測 loss 0.9162 降至 0.0275，驗證 100%，checkpoint 還原預測一致。資料刻意可分離，此數字只驗證流程，不代表金融模型品質。
+- 新增 PyTorch 回歸測試，CPU 驗證 loss 下降、驗證正確與 checkpoint round trip；CI 另設 Python 3.13 PyTorch job 安裝 .[dev,ml]。
+- 全套 69 passed、1 xfailed，Ruff 通過。下一步繼續逐段理解實作，再進入作品集。
+
+---
+
+## 歷史存檔：2026-12-16（課程修正）
+
+### 課程修正：補回 PyTorch 核心實作
+
+- 使用者指出第 18 課原規劃包含必要 PyTorch 操作，但先前因跳過大型模型實作而一併略過。這是課程缺口，需在第 23 課前補完。
+- PyTorch 補課不需要等待其他主機，可先在目前 M3／CPU 或 MPS 上使用小型資料完成。
+- 內容包含 Tensor、shape、dtype、device、Dataset／DataLoader、nn.Module、forward、loss、autograd／backward、optimizer、train／eval、訓練迴圈、checkpoint。
+- 完成條件：建立一個小型三分類模型，能執行 forward、計算 loss、backward、optimizer step，分開訓練與驗證模式，並保存／載入權重。
+- Qwen、LoRA、Docker 與遠端 CI 的大型或環境相關實測仍依原決定延後。下一步先完成 PyTorch 核心補課，再進入第 23～24 課。
+
+---
+
+## 歷史存檔：2026-12-16（換機接續決定）
 
 ### 環境延後實作清單
 

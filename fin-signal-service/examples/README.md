@@ -143,3 +143,15 @@ PYTHONPATH=src python examples/create_label_audit.py
 `experiment_record.template.json` 保存程式、模型、資料、提示詞、LoRA 設定、執行環境、指標與限制。開始實驗時複製一份並填入實際 revision；尚未執行的指標維持 `null`，不可填入預期值。
 
 GitHub Actions 的 `.github/workflows/ci.yml` 會在 push、Pull Request 或手動觸發時，以 Python 3.11 與 3.13 執行 Ruff 和 pytest。測試使用 Mock，不需要 Gemini API 金鑰。
+
+
+## PyTorch 核心補課
+
+先安裝獨立 ML 依賴，再執行小型三分類範例：
+
+```bash
+python -m pip install -e ".[dev,ml]"
+PYTHONPATH=src python examples/pytorch_sentiment_basics.py
+```
+
+範例涵蓋 TensorDataset／DataLoader、nn.Module、Linear、CrossEntropyLoss、backward、Adam、train／eval、no_grad，以及 checkpoint 保存與載入。教學資料刻意設計成容易分離，100% 驗證正確率只用來確認流程運作，不代表真實金融新聞品質。

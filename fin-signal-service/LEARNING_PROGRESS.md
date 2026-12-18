@@ -1,10 +1,16 @@
 # 金融 AI 開發：課程與學習進度
 
-最後更新：2026-12-16
+最後更新：2026-12-17
 
 ## 最新學習接續位置
 
-**模型、Docker 與遠端 CI 實測依使用者決定延後到其他主機接續。目前進入第 23 課：作品集與展示。**
+**PyTorch 核心補課已完成。課程接續位置修正為先補 PostgreSQL 核心，再進入第 23 課作品集。**
+
+- 2026-12-17 PostgreSQL 課程缺口修正：第 15 課只有 SQLite 持久化，新增正式環境資料庫補課，涵蓋 schema、索引、transaction、併發鎖、連線池、async driver、migration 與人工審核案件設計。
+
+- 2026-12-17 PyTorch 實作：獨立 ml 依賴、MPS 可用；完成小型三分類模型、DataLoader、loss、backward、optimizer、train／eval 與 checkpoint。MPS 教學資料 loss 0.9162→0.0275、驗證 100%、還原預測一致；只驗證流程。全套 69 passed、1 xfailed，Ruff 通過。
+
+- 2026-12-16 課程缺口修正：第 18 課原規劃的必要 PyTorch 操作先前被略過。新增第 23 課前補課，涵蓋 Tensor、device、DataLoader、nn.Module、loss、autograd、optimizer、訓練／驗證模式與 checkpoint；完成條件為可執行的小型三分類訓練流程。
 
 - 2026-12-16 換機接續決定：待新主機完成 Qwen 基準、LoRA／QLoRA、Macro F1 與資源實測、Docker build／run／health、遠端 GitHub Actions 與 Branch Protection。現階段不宣稱這些項目已實測完成。
 
