@@ -1,10 +1,13 @@
 # 金融 AI 開發：課程與學習進度
 
-最後更新：2026-12-17
+最後更新：2026-12-20
 
 ## 最新學習接續位置
 
-**PyTorch 核心補課已完成。課程接續位置修正為先補 PostgreSQL 核心，再進入第 23 課作品集。**
+**PostgreSQL 真實連庫與 Docker 實機驗證皆已完成！下一步可推送 GitHub 驗證遠端 CI 與 Branch Protection，再進入第 23 課：作品集與展示。**
+
+- 2026-12-20 Docker 與真實 PostgreSQL 實機驗證完成：已在本機 Docker Desktop 完成 `docker build -t fin-signal-service:local .`、`docker run`（非 root `app`、`/health` 回傳 200 healthy），並以 `postgres:16-alpine` 容器執行 `001_create_review_tables.sql` 及 `asyncpg` 併發審核實測通過。
+- 2026-12-20 PostgreSQL 補課實作：新增 `migrations/001_create_review_tables.sql`、`src/fin_signal/review_store.py` 與 `tests/test_review_store.py`（6 項測試驗證約束、部分索引、`DATABASE_URL`、`SELECT ... FOR UPDATE` 併發防呆與 Transaction 回滾）；全套 74 passed、1 skipped、1 xfailed，Ruff 通過。
 
 - 2026-12-17 PostgreSQL 課程缺口修正：第 15 課只有 SQLite 持久化，新增正式環境資料庫補課，涵蓋 schema、索引、transaction、併發鎖、連線池、async driver、migration 與人工審核案件設計。
 

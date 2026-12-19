@@ -1,6 +1,21 @@
 # 學習進度存檔與交接紀錄 (Checkpoint)
 
-## 最新存檔：2026-12-17（Asia/Taipei）
+## 最新存檔：2026-12-20（Asia/Taipei）
+
+### PostgreSQL 核心補課完成（本機 SQL／Repository／測試設計）
+
+- 新增 `migrations/001_create_review_tables.sql`：以 DDL Transaction 建立 `review_cases`（`JSONB`、`NUMERIC(12, 4)`、`TIMESTAMPTZ`、`CHECK` 約束與 `WHERE status = 'PENDING'` 部分索引）及不可變的 `review_audit_logs`（外鍵 `REFERENCES review_cases(thread_id)`）。
+- 新增 `src/fin_signal/review_store.py`：實作 `get_database_url()` 環境變數檢查、`AsyncPostgresPool` / `AsyncPostgresConnection` 協定（相容 `asyncpg` 風格），以及 `PostgresReviewRepository`（`create_case`、`get_case`、`decide_case` 搭配 `SELECT ... FOR UPDATE` 與原子 Transaction）。
+- 新增 `tests/test_review_store.py`（6 項測試）：以模擬 MVCC 與列級鎖的記憶體連線驗證 Migration SQL、環境變數驗證、重複開案擋下、兩位審核者併發競爭（僅一人成功，另一人拋出 `ReviewAlreadyDecidedError`）以及寫入稽核表失敗時狀態回滾維持 `PENDING`。
+- 驗證結果：Ruff 通過；全套 `74 passed, 1 skipped, 1 xfailed`（1 skipped 為未裝選用 `ml` 套件的 PyTorch 測試）。
+- 概念檢核：已理解 Transaction 失敗自動回滾、Connection Pool 降延遲與控管連線上限、Async Driver、Migration 版控、環境變數與 `pg_dump`／WAL PITR 備份差異。
+- 實作界線：本機已透過 Docker Desktop 實測 `postgres:16-alpine` 容器（`fin-signal-pg`），成功執行 `migrations/001_create_review_tables.sql`，並以真實 `asyncpg.create_pool()` 驗證開案與 `alice`/`bob` 併發審核（`FOR UPDATE` 精準擋下第二位審核者，稽核表僅留 2 筆紀錄）。
+- 第 21 課 Docker 實機驗證補齊：成功 `docker build -t fin-signal-service:local .`、`docker run -p 8000:8000`，驗證非 root 使用者 `app` 與 `GET http://127.0.0.1:8000/health` 回傳 `{"status":"healthy","service":"fin-signal-service"}`。
+- 下一步：可將最新變更推送至 GitHub 驗證遠端 **GitHub Actions CI** 與 **Branch Protection**，再進入 **第 23 課：作品集與展示**。
+
+---
+
+## 歷史存檔：2026-12-17（Asia/Taipei）
 
 ### 課程修正：補回 PostgreSQL 核心
 
