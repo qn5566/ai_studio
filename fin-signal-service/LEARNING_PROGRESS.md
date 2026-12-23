@@ -43,6 +43,7 @@
 
 - 2026-12-14 第 15 課核心實作完成：可選人工審核、interrupt 暫停與 Command 恢復，InMemorySaver 與 SQLite 驗證等待／核准／駁回，獨立程序結束後仍能恢復。全套 46 passed、1 xfailed，修改程式 Ruff 通過。
 
+- [金融 AI 專案總複習](book/project-review.html)整理第 1～22 課、新電腦驗證與作品集展示計畫，可存成單一 HTML 離線閱讀。
 - [第 1～12 課複習手冊：12 課重點、40 題與答案](book/review-01-12.html)。可下載單一 HTML 離線閱讀，閱讀標記與課表勾選分開保存。
 - 期間篩選：相同四題與人工向量下，無答案題正確拒答率由 0% 提升至 50%，有答案題 Recall@1 維持 100%。EPS 與營收不符仍未處理。
 - 第 13 課已完成：以 LangGraph 建立直線流程（fetch_data → analyze → format_output），並完成「analyze 未回傳 analysis_result 時 format_output 安全降級」的 TDD 練習（中括號 KeyError → .get()）。3 項 graph 測試通過，全套 36 passed、1 xfailed。下一步第 14 課條件路由。

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>金融 AI 專案總複習｜Fin AI Studio</title>
+<style>
+:root{color-scheme:light;--bg:#f4f3ed;--paper:#fff;--ink:#202c27;--muted:#465c51;--accent:#245c46;--line:#c8d7ce;--wash:#e7efe8;--size:18px}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#15241e;--paper:#20332a;--ink:#eef4ef;--muted:#c1d2c8;--accent:#a3dbb5;--line:#486153;--wash:#293e33}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:var(--size)/1.75 system-ui,sans-serif;overflow-wrap:anywhere}
+header,main,footer{max-width:800px;margin:auto;padding:20px}header{padding-top:44px}h1{font-size:clamp(2rem,7vw,3.2rem);line-height:1.15;margin:.35em 0}h2,h3{line-height:1.35}a{color:var(--accent);text-underline-offset:.18em}nav ol{columns:2;padding-left:1.5em}nav li{break-inside:avoid;margin:.35em 0}.meta{color:var(--muted);font-size:.85em}.card,section{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,4vw,30px);margin-bottom:18px}.card{background:var(--wash)}.tag{color:var(--accent);font-size:.8em;font-weight:700;letter-spacing:.08em}li{margin:.45em 0}pre{background:var(--wash);padding:14px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.84em}summary{cursor:pointer;padding:.65em 0;font-weight:650}details+details{border-top:1px solid var(--line)}button{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:.35em .65em;margin:.2em .25em .2em 0;cursor:pointer}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}@media(max-width:420px){nav ol{columns:1}}@media print{header,main,footer{padding:0}body{font-size:11pt;background:white;color:black}section,.card{background:white;border:0;padding:0}nav,button,.online{display:none}details{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header id="top">
+<p class="tag">FIN AI STUDIO · 火車閱讀版</p>
+<h1>金融 AI 專案總複習</h1>
+<p>從一則金融新聞，到可測試、可追蹤、能交給人審核的分析工作流。</p>
+<p class="meta">2026-12-23（台北） · 涵蓋第 1～22 課主線，接續第 23～24 課</p>
+<div class="card"><strong>車程閱讀路線</strong><p>只有 5 分鐘就看摘要和新電腦驗證。時間充裕時，順著人工審核案例讀完整流程，最後做六題自測。</p><p>把這個 HTML 存到手機即可離線閱讀。全文、樣式和題解都在本檔內。</p></div>
+<div><a href="project-review.html" download>下載離線 HTML</a>　<button type="button" id="print">列印／存成 PDF</button><button type="button" id="font" aria-pressed="false">放大文字</button></div>
+<nav aria-label="目錄"><ol>
+<li><a href="#snapshot">目前做到哪裡</a></li><li><a href="#api">API、模型與證據</a></li>
+<li><a href="#rag">財報 RAG 與評估</a></li><li><a href="#workflow">LangGraph 與追蹤</a></li>
+<li><a href="#database">SQLite 與 PostgreSQL</a></li><li><a href="#ml">PyTorch、Qwen 與 LoRA</a></li>
+<li><a href="#machine">新電腦驗證與指令</a></li><li><a href="#next">下一堂與六題自測</a></li>
+</ol></nav>
+</header>
+<main>
+<section id="snapshot"><p class="tag">01 · 摘要</p><h2>目前做到哪裡</h2>
+<ul><li><strong>API 可運行。</strong>FastAPI 接收金融新聞文字，回傳看多、看空或中性的結構化結果。預設使用規則分析。</li>
+<li><strong>工作流可獨立展示。</strong>LangGraph 已有條件路由、有限重試、追蹤及人工審核。SQLite 已驗證跨程序恢復，PostgreSQL repository 已用實體資料庫驗證併發審核。</li>
+<li><strong>已進入作品集準備。</strong>新電腦測試有 75 項通過、1 項預期失敗。Docker Desktop 已成功跑過映像。遠端 CI、分支保護、Qwen 基準與 LoRA 訓練仍待驗證。</li></ul>
+<p><strong>展示界線。</strong>現有 HTTP 分析路由直接呼叫分析服務。人工審核 Graph、PostgreSQL repository 和財報 RAG 有各自的實作與驗證。展示時可分段操作，HTTP 到 PostgreSQL 審核的整合仍是後續工作。</p>
+</section>
+<section id="api"><p class="tag">02 · 第 1～8 課</p><h2>先把分析服務做可靠</h2>
+<p><code>main.py</code> 負責 HTTP，<code>schemas.py</code> 定義契約，<code>service.py</code> 處理分析。<code>POST /api/v1/signals/analyze</code> 接收符合 Pydantic 模型的資料。有效請求可成功返回，缺少必要欄位或資料不符約束時可驗證 HTTP 422。</p>
+<p>服務層有可選 Gemini 模式。Mock 可驗證逾時、限流、重試上限及失敗處理，真實模型品質仍要用固定案例另行量測。暫時性失敗可有限重試，金鑰或請求格式錯誤先修正來源。</p>
+<h3>從型別走到原文</h3><p>「某券商否認目標價為 1600 元」含有正確數字和可找到的引文，卻無法支持「該券商公布 1600 元」。檢查時依序問欄位格式是否正確、證據能否定位、上下文是否支持結論。抽取個別報價與計算平均也應分開留下來源。</p>
+</section>
+<section id="rag"><p class="tag">03 · 第 9～12 課</p><h2>財報 RAG 要能回到來源</h2>
+<p>將財報切成保留公司、期間、頁碼的片段，再檢索候選證據。回答附上來源，證據不足則拒答。問「哪一季的營收」時，期間和指標都得對上。</p>
+<ul><li><strong>Recall@K</strong> 看前 K 筆是否找得到所需證據。回答品質還要檢查引用、數值、期間與拒答。</li><li>先前教學案例固定四題並使用人工向量。加入期間篩選後，無答案題的正確拒答率由 0% 到 50%，有答案題的 Recall@1 維持 100%。樣本很小，仍有 EPS 與營收的指標混淆。</li></ul>
+</section>
+<section id="workflow"><p class="tag">04 · 第 13～16 課</p><h2>用一件案件理解 LangGraph</h2>
+<p>假設一則 AAPL 新聞需要補充資訊並交給人審核。State 負責保存案件資料，Node 執行步驟，Edge 決定下一步。這是用來複習的示意案例。</p>
+<ol><li>擷取新聞。空內容可以走降級路線，避免把空字串當成有效分析輸入。</li><li>分析完成後，由條件路由判斷是否呼叫補充工具。工具第一次逾時、第二次成功時，兩次都留下耗時、結果與錯誤。重試次數有上限。</li><li>啟用人工審核時，先保存送審時間，再用 <code>interrupt</code> 暫停。用同一個 <code>thread_id</code> 和 <code>Command(resume=...)</code> 恢復，核准可繼續格式化輸出，駁回結束流程。</li><li>把節點執行、工具耗時與人等待的時間分開讀。規則模式的模型成本為零，已呼叫模型但缺少用量時保留未知。</li></ol>
+</section>
+<section id="database"><p class="tag">05 · 資料庫補課</p><h2>工作流如何恢復，審核如何防止覆蓋</h2>
+<h3>SQLite checkpoint</h3><p>保存 Graph 的執行位置和 State。待審案件可用同一資料庫及 <code>thread_id</code> 在新程序繼續，先前測試驗證恢復時不會重抓新聞。</p>
+<h3>PostgreSQL repository</h3><p><code>review_cases</code> 保存案件與狀態，<code>review_audit_logs</code> 保存稽核事件。開案和建立稽核紀錄放在同一交易。審核時使用 <code>SELECT ... FOR UPDATE</code> 鎖住該列，檢查仍為 <code>PENDING</code> 才寫入決定與稽核。若稽核寫入失敗，交易會回滾。</p>
+<p>新電腦用 <code>asyncpg</code> 連真實 PostgreSQL。兩人同時嘗試核准時，僅一人成功，另一人收到已審核錯誤，稽核表只有開案與核准兩筆。這個實測涵蓋 repository 層。</p>
+</section>
+<section id="ml"><p class="tag">06 · 第 17～20 課</p><h2>從 PyTorch 練習到模型實驗</h2>
+<ul><li><strong>已做。</strong>小型三分類練習涵蓋 Tensor、DataLoader、forward、loss、backward、optimizer step、訓練／驗證模式和權重存取。這台 Mac 已確認 PyTorch 能使用 MPS。</li><li><strong>已設計。</strong>用 Qwen2.5-0.5B-Instruct 當固定基準，LoRA 作為微調方法。用同一測試集、標籤解析規則及 Macro F1 比較，同時記錄格式錯誤、延遲、資源與失敗案例。</li><li><strong>待做。</strong>先確認暫定資料集的授權與標註品質，再依時間和事件分組切分、去除轉載重複，避免同一事件流入測試集。先前 23 筆抽查只有 9 筆一致，樣本不足以定論。Qwen 尚無基準分數，LoRA 尚無訓練結果。</li></ul>
+<p>Macro F1 衡量這個三分類任務的表現。交易績效需要另外設計含成本與時點控制的回測。</p>
+</section>
+<section id="machine"><p class="tag">07 · 第 21～22 課</p><h2>新電腦已驗證的項目</h2>
+<ul><li><strong>Python。</strong>專案用 uv 建立 Python 3.13 的 <code>.venv</code>，已安裝開發及 ML 依賴。完整 pytest 為 <code>75 passed, 1 xfailed</code>，Ruff 通過。預期失敗是目標價證據對未證實傳聞的已知缺口。</li><li><strong>PostgreSQL。</strong>16.16 在本機執行並設為登入時啟動。<code>fin_signal_dev</code> 已套用 migration，真實資料庫併發測試通過。</li><li><strong>Docker。</strong>映像在 Colima 建置並驗證以 <code>app</code> 執行，隨後複製到 Docker Desktop 並再次通過 <code>/health</code>。現在預設 Docker context 是 <code>desktop-linux</code>，測試容器和 Colima 已停止，Colima 資料仍保留。</li><li><strong>CI。</strong>GitHub Actions 有設定 Python 3.11／3.13 測試與獨立 PyTorch 工作。這次未驗證遠端執行或分支保護。</li></ul>
+<h3>回到電腦時的指令</h3>
+<pre><code>cd fin-signal-service
+.venv/bin/python -m pytest -q
+.venv/bin/python -m ruff check src tests examples
+psql -d fin_signal_dev -c '\dt'
+docker context show
+docker run --rm -p 127.0.0.1:8000:8000 fin-signal-service:local
+# 另開終端機
+curl -fsS http://127.0.0.1:8000/health</code></pre>
+</section>
+<section id="next"><p class="tag">08 · 第 23～24 課</p><h2>下一堂把成果做成展示</h2>
+<p>第 23 課做一個三段 demo。先從 Docker Desktop 開啟服務並展示新聞 API，其次展示 Graph 的暫停與恢復，再用 PostgreSQL 展示兩位審核者的結果與稽核紀錄。最後補上可重現指令、測試結果與已知界線。第 24 課用這個 demo 練習說明設計取捨和下一步。</p>
+<h3>六題自測</h3>
+<details><summary>1. 為什麼符合 Pydantic schema 仍要查證據？</summary><p>Schema 檢查資料的格式和約束。原文是否支持指標、金額、期間與狀態要另外核對。</p></details>
+<details><summary>2. RAG 找到同公司財報，就可以回答當季營收嗎？</summary><p>還要檢查期間和指標。找到別季營收或當季 EPS 時，仍缺足夠證據。</p></details>
+<details><summary>3. 怎麼恢復上一個程序留下的待審案件？</summary><p>使用相同的 SQLite checkpoint 資料庫及同一個 thread_id，以 Command 恢復該案件。</p></details>
+<details><summary>4. 為何行鎖之外還要交易和狀態檢查？</summary><p>行鎖讓兩人依序碰到同一列。檢查 PENDING 才能阻止後到者覆蓋，交易讓狀態和稽核一起提交或回滾。</p></details>
+<details><summary>5. 75 項測試通過能對外宣稱什麼？</summary><p>目前環境中這些已寫好的案例符合預期。模型品質、遠端 CI 與交易績效各有自己的驗證方式。</p></details>
+<details><summary>6. 面試時如何用一句話介紹專案？</summary><p>我做了一個將金融新聞轉成結構化情緒訊號的服務，並實作可暫停、可追蹤的人工審核工作流，用真實 PostgreSQL 驗證併發審核。</p></details>
+</section>
+</main>
+<footer><p><a href="#top">回目錄 ↑</a></p><p class="online">延伸閱讀　<a href="review-01-12.html">第 1～12 課複習與 40 題</a> · <a href="chapter-01.html">第一章互動教材</a></p></footer>
+<script>
+const sizeButton=document.getElementById('font');
+sizeButton.addEventListener('click',()=>{
+  const large=sizeButton.getAttribute('aria-pressed')!=='true';
+  sizeButton.setAttribute('aria-pressed',String(large));
+  sizeButton.textContent=large?'恢復字級':'放大文字';
+  document.documentElement.style.setProperty('--size',large?'22px':'18px');
+});
+let openBeforePrint=[];
+window.addEventListener('beforeprint',()=>{
+  openBeforePrint=Array.from(document.querySelectorAll('details'),item=>item.open);
+  document.querySelectorAll('details').forEach(item=>{item.open=true});
+});
+window.addEventListener('afterprint',()=>document.querySelectorAll('details').forEach((item,index)=>{item.open=openBeforePrint[index]??item.open}));
+document.getElementById('print').addEventListener('click',()=>window.print());
+</script>
+</body>
+</html>
