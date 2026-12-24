@@ -1,0 +1,37 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: fin-signal-pg
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-fin_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fin_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-fin_signal}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./migrations/001_create_review_tables.sql:/docker-entrypoint-initdb.d/001_create_review_tables.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-fin_app} -d ${POSTGRES_DB:-fin_signal}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: fin-signal-api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-fin_app}:${POSTGRES_PASSWORD:-fin_secret}@db:5432/${POSTGRES_DB:-fin_signal}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+volumes:
+  pg_data:
